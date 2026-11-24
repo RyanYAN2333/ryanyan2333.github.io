@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Yanjunjie — Freelance Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+    main, .project { scroll-snap-align: start; }
+    html.free-scroll { scroll-snap-type: none; }
+    html, body { min-height: 100%; margin: 0; background: #111110; }
+    body { color: #eeeede; font-family: "Archivo", "Helvetica Neue", sans-serif; }
+    main { min-height: 100vh; display: flex; align-items: center; padding: 12vh clamp(24px, 9vw, 150px); }
+    .intro { max-width: 1000px; transform: translateY(-32px); }
+    .intro-image { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 2px; margin-bottom: 16px; image-rendering: pixelated; }
+    .hello { margin: 0 0 30px; color: #a6a69d; font-size: 14px; letter-spacing: .08em; }
+    h1 { margin: 0; font-size: clamp(42px, 6.2vw, 88px); line-height: 1.13; letter-spacing: -.055em; font-weight: 500; }
+    h1 span { color: #92938b; white-space: nowrap; font-size: min(1em, 7.5vw); }
+    .description-wrap { position: relative; max-width: 600px; margin-top: 38px; }
+    .description-wrap .description { margin: 0; }
+    .lens { position: fixed; z-index: 2; width: 110px; height: 110px; border-radius: 50%; pointer-events: none; visibility: hidden; opacity: 0; transform: scale(.65); transition: transform 90ms ease-in-out, opacity 90ms ease-in-out, visibility 0s linear 90ms; overflow: hidden; border: 1px solid rgba(255,255,255,.45); background: #20211f; box-shadow: inset 1px 1px 2px rgba(255,255,255,.8), inset -2px -2px 3px rgba(128,200,255,.45), inset 3px -2px 5px rgba(255,151,205,.3), 0 0 0 1px rgba(170,218,255,.22), 0 8px 24px rgba(0,0,0,.45); }
+    .lens.active { visibility: visible; opacity: 1; transform: scale(1); transition: transform 160ms ease-in-out, opacity 160ms ease-in-out, visibility 0s; }
+    body.lens-visible { cursor: none; }
+    .lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.2), transparent 23%, transparent 70%, rgba(145,205,255,.12)); box-shadow: inset 2px 2px 5px rgba(255,255,255,.3), inset -3px -3px 5px rgba(178,141,255,.2); }
+    .lens-copy, .lens-edge { position: absolute; transform-origin: top left; pointer-events: none; }
+    .lens-edge { filter: url(#glass-refraction); }
+    .lens-edge-mask { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; mask: radial-gradient(circle, transparent 56%, #000 88%); -webkit-mask: radial-gradient(circle, transparent 56%, #000 88%); pointer-events: none; }
+
+    body::after { content: ""; display: block; height: 34vh; }
+    .project { min-height: 66.67vh; display: flex; align-items: flex-start; padding: 56px clamp(24px, 7vw, 110px) 80px; }
+    .project-layout { width: 100%; max-width: 1250px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
+    .project-label { margin: 0 0 12px; color: #92938b; font-size: 13px; letter-spacing: .1em; }
+    .project h2 { margin: 0; font-size: clamp(38px, 4.5vw, 64px); font-weight: 500; letter-spacing: -.01em; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .project-tags span { border: 1px solid #454641; border-radius: 2px; padding: 6px 10px; background: #454641; color: #eeeede; font-size: 12px; }
+    .project-description { max-width: 380px; margin: 36px 0 20px; color: #a6a69d; font-size: 17px; line-height: 1.7; }
+    .project-actions { display: flex; align-items: stretch; gap: 8px; }
+    .project-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 48px; border: 1px solid #777870; border-radius: 2px; color: #eeeede; transition: background-color 180ms ease, border-color 180ms ease; }
+    .project-icon-button img { width: 18px; height: 18px; object-fit: contain; filter: brightness(0) invert(1); transition: filter 180ms ease; }
+    .project-icon-button:hover, .project-icon-button:focus-visible { background: #eeeede; border-color: #eeeede; }
+    .project-icon-button:hover img, .project-icon-button:focus-visible img { filter: brightness(0); }
+    .project-button { display: inline-block; padding: 14px 22px; border: 1px solid #777870; border-radius: 2px; background: transparent; color: #eeeede; font: inherit; font-size: 14px; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+    .project-button:hover, .project-button:focus-visible { background: #eeeede; color: #111110; border-color: #eeeede; }
+    .project-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .project-cover { overflow: hidden; aspect-ratio: 16 / 9.5; border: 1px solid #292a28; border-radius: 8px; display: grid; place-items: center; background: #222321; color: #777870; font-size: 13px; letter-spacing: .08em; }
+    @media (max-width: 700px) { .project-layout { grid-template-columns: 1fr; } .project { padding-top: 40px; } }
+    .description { max-width: 600px; margin: 38px 0 0; color: #a6a69d; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="intro" aria-label="Introduction">
+      <img class="intro-image" src="agnes-varda.png" alt="Pixel art of an eye">
+      <p class="hello">HELLO, I'M YANJUNJIE</p>
+      <h1>Freelance designer.<br><span>Website &amp; App UI/UX Design.</span></h1>
+      <div class="description-wrap"><p class="description">I design thoughtful digital experiences across websites and apps. Previously at Alibaba, DiDi, and StepFun, I bring ideas to life through interaction design, visual design, and front-end prototyping.</p></div>
+    </section>
+  </main>
+  <section class="project" aria-label="First project">
+    <div class="project-layout">
+      <div class="project-content">
+        <p class="project-label">ECHO TECH</p>
+        <h2>Tensor Art</h2>
+        <div class="project-tags"><span>AI NATIVE</span><span>WEB DESIGN</span></div>
+        <p class="project-description">Designing a more intuitive AI creation experience, from reimagining the creator workspace to building a canvas-based tool from the ground up.</p>
+        <div class="project-actions"><button class="project-button" type="button" aria-disabled="true">View project ↗</button><a class="project-icon-button" href="https://forge.art/" target="_blank" rel="noopener noreferrer" aria-label="Open Forge in a new tab"><img src="internet.svg" alt=""></a></div>
+      </div>
+      <div class="project-cover"><img src="tensor-cover.png" alt="Tensor Art AI creation workspace"></div>
+    </div>
+  </section>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="glass-refraction" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="lens" aria-hidden="true"><div class="lens-copy"></div><div class="lens-edge-mask"><div class="lens-edge"></div></div></div>
+  <script>
+    const original = document.querySelector('main');
+    const lens = document.querySelector('.lens');
+    const copy = lens.querySelector('.lens-copy');
+    const clone = original.cloneNode(true);
+    clone.removeAttribute('id');
+    copy.appendChild(clone);
+    const edge = lens.querySelector('.lens-edge');
+    const edgeClone = original.cloneNode(true);
+    edgeClone.removeAttribute('id');
+    edge.appendChild(edgeClone);
+    function moveLens(event) {
+      if (event.pointerType === 'touch') return;
+      const targets = document.querySelectorAll('.intro-image, .hello, h1, .description');
+      const near = [...targets].some((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const rects = target.matches('img') ? [target.getBoundingClientRect()] : [...range.getClientRects()];
+        return rects.some((r) => event.clientX >= r.left - 24 && event.clientX <= r.right + 24 && event.clientY >= r.top - 24 && event.clientY <= r.bottom + 24);
+      });
+      lens.classList.toggle('active', near);
+      document.body.classList.toggle('lens-visible', near);
+      const rect = original.getBoundingClientRect();
+      const scale = 1.5;
+      clone.style.width = `${rect.width}px`;
+      clone.style.minHeight = `${rect.height}px`;
+      edgeClone.style.width = `${rect.width}px`;
+      edgeClone.style.minHeight = `${rect.height}px`;
+      copy.style.transform = `translate(${55 - (event.clientX - rect.left) * scale}px, ${55 - (event.clientY - rect.top) * scale}px) scale(${scale})`;
+      edge.style.transform = copy.style.transform;
+      lens.style.left = `${event.clientX - 55}px`;
+      lens.style.top = `${event.clientY - 55}px`;
+    }
+    const projectSection = document.querySelector('.project');
+    let reachedProjects = false;
+    let returningToIntro = false;
+    window.addEventListener('scroll', () => {
+      if (returningToIntro) {
+        if (window.scrollY <= 2) returningToIntro = false;
+        return;
+      }
+      if (!reachedProjects && window.scrollY >= projectSection.offsetTop - 2) {
+        reachedProjects = true;
+        document.documentElement.classList.add('free-scroll');
+      }
+    }, { passive: true });
+    window.addEventListener('wheel', (event) => {
+      if (!reachedProjects || returningToIntro || event.ctrlKey || event.deltaY >= 0 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (window.scrollY <= projectSection.offsetTop + 2) {
+        event.preventDefault();
+        reachedProjects = false;
+        returningToIntro = true;
+        document.documentElement.classList.remove('free-scroll');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, { passive: false });
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (event) => { touchStartY = event.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', (event) => {
+      if (!reachedProjects || returningToIntro || event.touches[0].clientY <= touchStartY + 10 || window.scrollY > projectSection.offsetTop + 2) return;
+      event.preventDefault();
+      reachedProjects = false;
+      returningToIntro = true;
+      document.documentElement.classList.remove('free-scroll');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, { passive: false });
+    document.addEventListener('pointermove', moveLens);
+    document.addEventListener('pointerout', (event) => {
+      if (!event.relatedTarget) { lens.classList.remove('active'); document.body.classList.remove('lens-visible'); }
+    });
+  </script>
+</body>
+</html>
