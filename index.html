@@ -8,16 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&amp;display=swap">
   <style>
     :root { --intro-gutter: clamp(24px, 9vw, 150px); }
     * { box-sizing: border-box; }
+    ::selection { background-color: #eeeede; color: #111110; }
     html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #111110; }
     body { position: fixed; inset: 0; height: 100dvh; color: #eeeede; font-family: "Archivo", "Helvetica Neue", sans-serif; }
     main { min-height: 100%; display: flex; align-items: center; padding: 12vh var(--intro-gutter); }
     .intro { max-width: 1000px; transform: translateY(-102px); }
     .hello { margin: 0 0 20px; color: #a6a69d; font-size: 14px; letter-spacing: .08em; }
     h1 { margin: 0; font-size: clamp(42px, 6.2vw, 88px); line-height: 1.06; letter-spacing: -.055em; font-weight: 500; }
-    h1 span { color: #92938b; white-space: nowrap; font-size: min(1em, 7.5vw); }
+    .intro-specialty { color: #92938b; white-space: nowrap; font-size: min(1em, 7.5vw); }
+    .intro-initial { font-family: "UnifrakturMaguntia", Georgia, serif; font-weight: 400; }
     .description-wrap { position: relative; max-width: 600px; margin-top: 24px; }
     .description-wrap .description { margin: 0; }
 
@@ -28,7 +31,6 @@
       --folder-lift: 0px;
       --folder-slide: 230ms cubic-bezier(.22, .75, .25, 1);
       --foot: max(12px, env(safe-area-inset-bottom));
-      --stack-height: calc(5 * (var(--row) + var(--band-extra)) + var(--foot));
       position: fixed; z-index: 3; inset-inline: 0; bottom: 0;
       width: 100%;
       padding-bottom: var(--foot);
@@ -38,49 +40,101 @@
     [data-folder-color="teal"] { --folder-color: #126f62; --folder-ink: #fff9ec; }
     [data-folder-color="violet"] { --folder-color: #652a80; --folder-ink: #fff9ec; }
     [data-folder-color="gold"] { --folder-color: #f1ca50; --folder-ink: #231b0d; }
-    [data-folder-color="red"] { --folder-color: #bd2e35; --folder-ink: #fff9ec; }
     .folder-row {
       --lift: 0px;
+      --ear-inset: min(var(--intro-gutter), clamp(32px, 5.35vw, 72px));
+      --ear-left: calc(var(--intro-gutter) + var(--offset) - var(--ear-inset));
       appearance: none; position: relative; isolation: isolate;
       display: block; width: 100%; height: calc(var(--row) + var(--band-extra)); padding: 0;
       border: 0; background: none; color: var(--folder-ink);
       text-align: left; font: inherit; cursor: pointer;
     }
+    .folder-row::before, .folder-ear::before { background: var(--folder-color); }
     .folder-row::before {
       content: ""; position: absolute; z-index: -1; inset-inline: 0;
       top: calc(var(--row) - 2px); height: calc(var(--row) + var(--band-extra) + var(--foot) + 3px + var(--lift));
       transform: translateY(calc(0px - var(--lift)));
       transition: height var(--folder-slide), transform var(--folder-slide);
-      background: var(--folder-color); pointer-events: none;
+      pointer-events: none;
     }
     .folder-ear {
-      --ear-inset: min(var(--intro-gutter), clamp(32px, 5.35vw, 72px));
+      isolation: isolate;
       position: absolute; inset-block-start: 0; height: var(--row);
-      inset-inline-start: calc(var(--intro-gutter) + var(--offset) - var(--ear-inset));
-      display: grid; place-items: center; width: max-content; padding-inline: var(--ear-inset);
+      inset-inline-start: var(--ear-left);
+      display: flex; align-items: center; gap: 8px; width: max-content; padding-inline: var(--ear-inset);
       font-family: inherit; font-size: clamp(17px, 1.6vw, 24px); font-weight: 500;
       line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums;
       white-space: nowrap;
       transform: translateY(calc(0px - var(--lift)));
       transition: transform var(--folder-slide);
     }
-    .folder-ear svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--folder-color); }
+    .folder-ear::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    }
+    .project-badge {
+      --badge-accent: #8381d8;
+      position: relative; isolation: isolate; overflow: hidden;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px 3px 6px;
+      border-radius: 999px;
+      background: #fff9ec; color: var(--folder-color);
+      font-size: clamp(10px, 1vw, 12px); font-weight: 700; letter-spacing: 0;
+      line-height: 1.25;
+    }
+    .project-badge::before {
+      content: ""; width: 10px; height: 10px; background: currentColor;
+      clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+    }
+    [data-folder-color="teal"] .project-badge { --badge-accent: #72bdb0; }
+    .project-badge::after {
+      content: ""; position: absolute; z-index: -1; inset: -70% -40%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 28% 34%, color-mix(in srgb, var(--folder-color) 13%, #fff9ec) 0%, transparent 55%),
+        radial-gradient(ellipse at 72% 63%, color-mix(in srgb, var(--badge-accent) 24%, #fff9ec) 0%, transparent 58%);
+      animation: badge-flow 8s linear infinite alternate;
+    }
+    [data-folder-color="teal"] .project-badge::after {
+      animation-duration: 9.5s;
+      animation-delay: -3s;
+    }
+    @keyframes badge-flow {
+      0% { animation-timing-function: ease-in; transform: translate(-13%, 9%) rotate(-12deg) scale(1.04); }
+      38% { transform: translate(8%, -12%) rotate(14deg) scale(1.18); }
+      71% { animation-timing-function: ease-out; transform: translate(15%, 6%) rotate(2deg) scale(.98); }
+      100% { transform: translate(-4%, -7%) rotate(-17deg) scale(1.12); }
+    }
     @media (hover: hover) and (pointer: fine) {
       .folder-dock { --folder-lift: clamp(24px, 6.5dvh, 62px); }
       .folder-row:hover { --lift: var(--folder-lift); }
     }
     @media (prefers-reduced-motion: reduce) {
       .folder-dock { --folder-slide: 0ms; }
+      .project-badge::after { animation: none; }
     }
     .folder-row:focus-visible { outline: none; }
-    .folder-row:focus-visible .folder-ear span { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
-    .folder-panel {
-      position: relative; z-index: 1; overflow: auto; overscroll-behavior: contain;
-      height: min(54dvh, max(0px, calc(100dvh - var(--stack-height) - var(--folder-lift) - 12px)));
-      padding: clamp(18px, 4vw, 45px);
+    .folder-row:focus-visible .folder-name { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+    .folder-dialog {
+      position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+      width: 100%; max-width: none; height: 100dvh; max-height: none;
+      background: transparent; overflow: hidden;
+    }
+    .folder-dialog::backdrop { background: transparent; }
+    .folder-scrim { position: absolute; inset: 0; background: rgb(17 17 16 / 76%); }
+    .folder-sheet {
+      position: absolute; inset: 0;
       background: var(--folder-color); color: var(--folder-ink);
     }
-    .folder-panel[hidden] { display: none; }
+    .folder-panel {
+      position: absolute;
+      inset: max(clamp(8px, 2vw, 28px), env(safe-area-inset-top))
+        max(clamp(8px, 2vw, 28px), env(safe-area-inset-right))
+        max(clamp(8px, 2vw, 28px), env(safe-area-inset-bottom))
+        max(clamp(8px, 2vw, 28px), env(safe-area-inset-left));
+      overflow: auto; overscroll-behavior: contain;
+      padding: clamp(18px, 4vw, 45px);
+    }
     .folder-panel h2 { margin: 0; font: clamp(25px, 4vw, 46px)/1.1 Georgia, serif; }
     .folder-panel p { margin: 12px 0 0; font-size: 15px; }
     .folder-close {
@@ -119,69 +173,168 @@
   <main>
     <section class="intro" aria-label="Introduction">
       <p class="hello">HELLO, I'M YANJUNJIE</p>
-      <h1>Freelance designer.<br><span>Website &amp; App UI/UX Design.</span></h1>
+      <h1><span class="intro-initial">F</span>reelance designer.<br><span class="intro-specialty"><span class="intro-initial">W</span>ebsite &amp; App UI/UX Design.</span></h1>
       <div class="description-wrap"><p class="description">I design thoughtful digital experiences across websites and apps. Previously at Alibaba, DiDi, and StepFun, I bring ideas to life through interaction design, visual design, and front-end prototyping.</p></div>
     </section>
   </main>
   <aside class="folder-dock" aria-label="Project folders">
     <div class="folder-stack">
-      <button class="folder-row" type="button" data-folder-color="blue" style="--offset: 0%" aria-expanded="false" aria-controls="folder-panel">
-        <span class="folder-ear"><svg viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/></svg><span>Project 01</span></span>
+      <button class="folder-row" type="button" data-folder-color="blue" style="--offset: 0vw" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear"><span class="folder-name">Tensor</span><span class="project-badge">AI Native</span></span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="teal" style="--offset: 11%" aria-expanded="false" aria-controls="folder-panel">
-        <span class="folder-ear"><svg viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/></svg><span>Project 02</span></span>
+      <button class="folder-row" type="button" data-folder-color="teal" style="--offset: 11vw" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear"><span class="folder-name">StepFun</span><span class="project-badge">AI Native</span></span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="violet" style="--offset: 22%" aria-expanded="false" aria-controls="folder-panel">
-        <span class="folder-ear"><svg viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/></svg><span>Project 03</span></span>
+      <button class="folder-row" type="button" data-folder-color="violet" style="--offset: 22vw" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear"><span class="folder-name">DiDi</span></span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="gold" style="--offset: 33%" aria-expanded="false" aria-controls="folder-panel">
-        <span class="folder-ear"><svg viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/></svg><span>Project 04</span></span>
-      </button>
-      <button class="folder-row" type="button" data-folder-color="red" style="--offset: 44%" aria-expanded="false" aria-controls="folder-panel">
-        <span class="folder-ear"><svg viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/></svg><span>Project 05</span></span>
+      <button class="folder-row" type="button" data-folder-color="gold" style="--offset: 33vw" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear"><span class="folder-name">Other works</span></span>
       </button>
     </div>
-    <section id="folder-panel" class="folder-panel" aria-labelledby="folder-title" hidden>
-      <button class="folder-close" type="button" aria-label="Close project folder">×</button>
-      <h2 id="folder-title"></h2>
-      <p>Project content will go here.</p>
-    </section>
   </aside>
+  <dialog id="folder-dialog" class="folder-dialog" aria-labelledby="folder-title">
+    <div class="folder-scrim" aria-hidden="true"></div>
+    <div class="folder-sheet">
+      <section class="folder-panel">
+        <div class="folder-panel-content">
+          <button class="folder-close" type="button" aria-label="Close project folder" autofocus>×</button>
+          <h2 id="folder-title"></h2>
+          <p>Project content will go here.</p>
+        </div>
+      </section>
+    </div>
+  </dialog>
   <script>
-    const folderDock = document.querySelector('.folder-dock');
-    const folderPanel = folderDock.querySelector('.folder-panel');
-    const folderTitle = folderPanel.querySelector('h2');
-    let openFolder = null;
+    const dialog = document.querySelector('.folder-dialog');
+    const sheet = dialog.querySelector('.folder-sheet');
+    const panel = dialog.querySelector('.folder-panel');
+    const scrim = dialog.querySelector('.folder-scrim');
+    const content = dialog.querySelector('.folder-panel-content');
+    const title = dialog.querySelector('#folder-title');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let activeTab;
+    let entrance = [];
+    let closing = false;
 
-    function closeFolder(restoreFocus = false) {
-      if (!openFolder) return;
-      const previousFolder = openFolder;
-      previousFolder.setAttribute('aria-expanded', 'false');
-      folderPanel.hidden = true;
-      openFolder = null;
-      if (restoreFocus) previousFolder.focus();
+    function sheetOutline(left, right, top, bottom, tabLeft, tabRight, tabTop) {
+      const width = tabRight - tabLeft;
+      const x = (fraction) => tabLeft + width * fraction;
+      const middle = (top + tabTop) / 2;
+      return `path("M ${left} ${top} H ${tabLeft}
+        C ${x(.07)} ${top} ${x(.105)} ${top} ${x(.143)} ${middle}
+        C ${x(.181)} ${tabTop} ${x(.214)} ${tabTop} ${x(.281)} ${tabTop}
+        H ${x(.719)}
+        C ${x(.786)} ${tabTop} ${x(.819)} ${tabTop} ${x(.857)} ${middle}
+        C ${x(.895)} ${top} ${x(.93)} ${top} ${tabRight} ${top}
+        H ${right} V ${bottom} H ${left} Z")`.replace(/\s+/g, ' ');
     }
 
-    folderDock.querySelectorAll('.folder-row').forEach((button) => {
-      button.addEventListener('click', () => {
-        if (openFolder === button) {
-          closeFolder();
-          return;
-        }
-        closeFolder();
-        openFolder = button;
-        folderPanel.dataset.folderColor = button.dataset.folderColor;
-        folderTitle.textContent = button.querySelector('.folder-ear span').textContent;
-        button.setAttribute('aria-expanded', 'true');
-        folderPanel.hidden = false;
+    function windowOutline() {
+      const { left, right, top, bottom } = panel.getBoundingClientRect();
+      return sheetOutline(left, right, top, bottom, left, right, top);
+    }
+
+    function sheetFrames(tab, label) {
+      const row = tab.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      const bandTop = label.bottom - 2;
+      const tabHeight = bandTop - label.top;
+
+      // The top edge keeps rising while the tab and outer edges blend into the window.
+      return Array.from({ length: 41 }, (_, index) => {
+        const progress = index / 40;
+        const blend = Math.max(0, Math.min(1, (progress - .16) / .72));
+        const morph = blend * blend * (3 - 2 * blend);
+        const to = (start, end) => start + (end - start) * morph;
+        const top = bandTop + (bounds.top - bandTop) * progress;
+        return {
+          clipPath: sheetOutline(
+            to(row.left, bounds.left), to(row.right, bounds.right),
+            top, to(row.bottom, bounds.bottom),
+            to(label.left, bounds.left), to(label.right, bounds.right),
+            top - tabHeight * (1 - morph)
+          )
+        };
       });
-    });
-    folderPanel.querySelector('.folder-close').addEventListener('click', () => closeFolder(true));
-    folderDock.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && openFolder) {
-        event.preventDefault();
-        closeFolder(true);
+    }
+
+    function openFolder(tab) {
+      if (dialog.open) return;
+
+      activeTab = tab;
+      sheet.dataset.folderColor = tab.dataset.folderColor;
+      title.textContent = tab.querySelector('.folder-name').textContent;
+      const label = tab.querySelector('.folder-ear').getBoundingClientRect();
+      dialog.showModal();
+      panel.scrollTop = 0;
+      const windowShape = windowOutline();
+      sheet.style.clipPath = windowShape;
+      if (reducedMotion.matches) return;
+
+      const motion = { duration: 480, easing: 'cubic-bezier(.24, .55, .35, 1)', fill: 'backwards' };
+      entrance = [
+        sheet.animate(sheetFrames(tab, label), motion),
+        scrim.animate([{ opacity: 0 }, { opacity: 1 }], motion),
+        content.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: .52 },
+          { opacity: 1 }
+        ], motion)
+      ];
+    }
+
+    async function closeFolder() {
+      if (!dialog.open || closing) return;
+      closing = true;
+      if (!reducedMotion.matches) {
+        const opening = entrance[0];
+        const interrupted = opening?.playState === 'running';
+        const scrimOpacity = getComputedStyle(scrim).opacity;
+        const contentOpacity = getComputedStyle(content).opacity;
+        let exit;
+        if (interrupted) {
+          // Reverse from the current frame if the window is dismissed while opening.
+          entrance.forEach((animation) => {
+            animation.reverse();
+            animation.updatePlaybackRate(-1.35);
+          });
+          exit = entrance;
+        } else {
+          const label = activeTab.querySelector('.folder-ear').getBoundingClientRect();
+          const motion = { duration: 340, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' };
+          exit = [
+            sheet.animate(sheetFrames(activeTab, label).reverse(), motion),
+            scrim.animate([{ opacity: scrimOpacity }, { opacity: 0 }], motion),
+            content.animate([
+              { opacity: contentOpacity, offset: 0 },
+              { opacity: 0, offset: .55 },
+              { opacity: 0 }
+            ], motion)
+          ];
+        }
+        await Promise.allSettled(exit.map((animation) => animation.finished));
+        exit.forEach((animation) => animation.cancel());
       }
+
+      entrance.forEach((animation) => animation.cancel());
+      entrance = [];
+      dialog.close();
+      activeTab.focus();
+      closing = false;
+    }
+
+    document.querySelectorAll('.folder-row').forEach((tab) => {
+      tab.addEventListener('click', () => openFolder(tab));
+    });
+    dialog.querySelector('.folder-close').addEventListener('click', closeFolder);
+    scrim.addEventListener('click', closeFolder);
+    window.addEventListener('resize', () => {
+      if (dialog.open) sheet.style.clipPath = windowOutline();
+    });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeFolder();
     });
   </script>
 </body>
