@@ -9,11 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:GRAD,wght@-50,400&amp;display=swap">
   <style>
-    :root { --intro-gutter: clamp(24px, 9vw, 150px); }
+    :root { --intro-gutter: clamp(24px, 9vw, 150px); --page-background: #080808; }
     * { box-sizing: border-box; }
     ::selection { background-color: #eeeede; color: #111110; }
-    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #080808; }
+    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--page-background); }
     body { position: fixed; inset: 0; height: 100dvh; color: #eeeede; font-family: "Archivo", "Helvetica Neue", sans-serif; }
     main { min-height: 100%; display: flex; align-items: center; padding: 12vh var(--intro-gutter); }
     .intro { min-width: 0; max-width: 1000px; transform: translateY(-102px); }
@@ -62,6 +63,7 @@
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
     }
     .folder-dock {
+      --folder-ink: #fff9ec;
       --row: 44px;
       --band-extra: 8px;
       --folder-lift: 0px;
@@ -72,10 +74,10 @@
       padding-bottom: var(--foot);
     }
     .folder-stack { display: grid; }
-    [data-folder-color="blue"] { --folder-color: #244bc7; --folder-ink: #fff9ec; }
-    [data-folder-color="teal"] { --folder-color: #126f62; --folder-ink: #fff9ec; }
-    [data-folder-color="violet"] { --folder-color: #652a80; --folder-ink: #fff9ec; }
-    [data-folder-color="gold"] { --folder-color: #f1ca50; --folder-ink: #231b0d; }
+    [data-folder-color="blue"] { --folder-color: #244bc7; }
+    [data-folder-color="cyan"] { --folder-color: #35b2dc; }
+    [data-folder-color="orange"] { --folder-color: #f16a31; }
+    [data-folder-color="gold"] { --folder-color: #e4bf4b; }
     .folder-row {
       --lift: 0px;
       --ear-inset: min(var(--intro-gutter), clamp(32px, 5.35vw, 72px));
@@ -97,7 +99,8 @@
       isolation: isolate;
       position: absolute; inset-block-start: 0; height: var(--row);
       inset-inline-start: var(--ear-left);
-      display: flex; align-items: center; gap: 8px; width: max-content; padding-inline: var(--ear-inset);
+      display: flex; align-items: flex-end; gap: 8px; width: max-content;
+      padding-inline: var(--ear-inset); padding-block-end: 6px;
       font-family: inherit; font-size: clamp(17px, 1.6vw, 24px); font-weight: 500;
       line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -107,6 +110,50 @@
     .folder-ear::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    }
+    .folder-row--tensor {
+      --preview-art-width: clamp(200px, 17.5vw, 300px);
+      --preview-gap: clamp(18px, 2vw, 32px);
+    }
+    .folder-row--with-preview {
+      --preview-art-rise: 0px;
+      --preview-space: max(0px, calc(100dvh - 4 * (var(--row) + var(--band-extra)) - var(--foot) - 8px));
+      --preview-lift: min(var(--preview-space), max(112px, calc(var(--preview-height, 120px) - var(--preview-art-rise) + 12px)));
+    }
+    .folder-preview {
+      --preview-start: calc(var(--intro-gutter) + var(--offset));
+      --preview-width: calc(100% - var(--preview-start) - var(--intro-gutter));
+      position: absolute; inset-block-start: calc(var(--row) + 12px - var(--preview-art-rise));
+      inset-inline-start: var(--preview-start);
+      width: min(78ch, var(--preview-width));
+      max-height: max(0px, calc(var(--preview-space) - 12px + var(--preview-art-rise)));
+      overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateY(calc(0px - var(--lift)));
+      transition: transform var(--folder-slide), opacity var(--folder-slide), visibility var(--folder-slide);
+    }
+    .folder-row--tensor .folder-preview {
+      display: grid; grid-template-columns: minmax(0, 1fr) var(--preview-art-width);
+      align-items: start; gap: var(--preview-gap);
+      width: min(calc(78ch + var(--preview-art-width) + var(--preview-gap)), var(--preview-width));
+    }
+    .folder-preview-copy { margin-block-start: var(--preview-art-rise); }
+    .folder-preview-copy > span { display: block; }
+    .folder-preview-copy > span + span { margin-top: .55em; }
+    .folder-preview-art { display: block; width: 100%; height: auto; margin-block-start: 5px; }
+    @media (min-width: 800px) and (min-height: 620px) {
+      .folder-row--tensor { --preview-art-rise: clamp(72px, 7vw, 112px); }
+    }
+    @media (max-width: 799px) {
+      .folder-row--tensor .folder-preview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px; width: min(78ch, var(--preview-width));
+      }
+      .folder-preview-art { width: min(36vw, 142px); }
+    }
+    .folder-row--with-preview:focus-visible { --lift: var(--preview-lift); }
+    .folder-row--with-preview:focus-visible .folder-preview {
+      opacity: 1; visibility: visible;
     }
     .project-badge {
       --badge-accent: #8381d8;
@@ -122,7 +169,7 @@
       content: ""; width: 10px; height: 10px; background: currentColor;
       clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
     }
-    [data-folder-color="teal"] .project-badge { --badge-accent: #72bdb0; }
+    [data-folder-color="cyan"] .project-badge { --badge-accent: #8bd3e9; color: #258eaf; }
     .project-badge::after {
       content: ""; position: absolute; z-index: -1; inset: -70% -40%;
       pointer-events: none;
@@ -131,7 +178,7 @@
         radial-gradient(ellipse at 72% 63%, color-mix(in srgb, var(--badge-accent) 24%, #fff9ec) 0%, transparent 58%);
       animation: badge-flow 8s linear infinite alternate;
     }
-    [data-folder-color="teal"] .project-badge::after {
+    [data-folder-color="cyan"] .project-badge::after {
       animation-duration: 9.5s;
       animation-delay: -3s;
     }
@@ -144,6 +191,11 @@
     @media (hover: hover) and (pointer: fine) {
       .folder-dock { --folder-lift: clamp(24px, 6.5dvh, 62px); }
       .folder-row:hover { --lift: var(--folder-lift); }
+      .folder-row--with-preview:hover { --lift: var(--preview-lift); }
+      .folder-row--with-preview:hover::before { pointer-events: auto; }
+      .folder-row--with-preview:hover .folder-preview {
+        opacity: 1; visibility: visible;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .folder-dock { --folder-slide: 0ms; }
@@ -159,8 +211,9 @@
     .folder-dialog::backdrop { background: transparent; }
     .folder-scrim { position: absolute; inset: 0; background: rgb(17 17 16 / 76%); }
     .folder-sheet {
+      --sheet-background: #151515;
       position: absolute; inset: 0;
-      background: var(--folder-color); color: var(--folder-ink);
+      background: var(--sheet-background); color: #eeeede;
     }
     .folder-panel {
       position: absolute;
@@ -171,8 +224,17 @@
       overflow: auto; overscroll-behavior: contain;
       padding: clamp(18px, 4vw, 45px);
     }
-    .folder-panel h2 { margin: 0; font: clamp(25px, 4vw, 46px)/1.1 Georgia, serif; }
+    .folder-panel h2 {
+      margin: 0; font-size: clamp(25px, 4vw, 46px);
+      font-weight: 500; line-height: 1.1; letter-spacing: -.055em;
+    }
     .folder-panel p { margin: 12px 0 0; font-size: 15px; }
+    .folder-preview, .folder-sheet.has-project-summary .folder-details p {
+      color: #fffdf7; font-family: "Google Sans", "Archivo", sans-serif;
+      font-size: clamp(13px, 1.24vw, 17px); font-weight: 400; line-height: 1.48;
+    }
+    .folder-sheet.has-project-summary .folder-details { max-width: 78ch; }
+    .folder-sheet.has-project-summary .folder-details p + p { margin-top: .55em; }
     .folder-close {
       float: right; display: grid; place-items: center;
       width: 44px; height: 44px; margin: -7px -7px 0 8px;
@@ -228,13 +290,26 @@
   </main>
   <aside class="folder-dock" aria-label="Project folders">
     <div class="folder-stack">
-      <button class="folder-row" type="button" data-folder-color="blue" style="--offset: 0vw" aria-haspopup="dialog" aria-controls="folder-dialog">
-        <span class="folder-ear"><span class="folder-name">Tensor</span><span class="project-badge">AI Native</span></span>
+      <button class="folder-row folder-row--with-preview folder-row--tensor" type="button" data-folder-color="blue" style="--offset: 0vw" aria-labelledby="tensor-label" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear" id="tensor-label"><span class="folder-name">Tensor</span><span class="project-badge">AI Native</span></span>
+        <span class="folder-preview" aria-hidden="true">
+          <span class="folder-preview-copy">
+            <span>I was responsible for interaction and visual design at Tensor Art, a community where users upload AI models they’ve trained and creators use those models to make their own work.</span>
+            <span>I redesigned the creator workspace and used vibe coding to prototype an interactive canvas, then helped bring it to launch.</span>
+          </span>
+          <img class="folder-preview-art" src="tensor-hover-preview.png" width="646" height="522" alt="" decoding="async">
+        </span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="teal" style="--offset: 11vw" aria-haspopup="dialog" aria-controls="folder-dialog">
-        <span class="folder-ear"><span class="folder-name">StepFun</span><span class="project-badge">AI Native</span></span>
+      <button class="folder-row folder-row--with-preview" type="button" data-folder-color="cyan" style="--offset: 11vw" aria-labelledby="stepfun-label" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear" id="stepfun-label"><span class="folder-name">StepFun</span><span class="project-badge">AI Native</span></span>
+        <span class="folder-preview" aria-hidden="true">
+          <span class="folder-preview-copy">
+            <span>At StepFun, I was responsible for interaction and visual design for Lipu, a community app for AI image generation.</span>
+            <span>As one of Lipu’s first designers, I helped build the app from scratch and refine its image generation and community features. I also designed the interactions, visuals, and marketing for the viral AI project Your Turn to Be Dad, from concept to launch.</span>
+          </span>
+        </span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="violet" style="--offset: 22vw" aria-haspopup="dialog" aria-controls="folder-dialog">
+      <button class="folder-row" type="button" data-folder-color="orange" style="--offset: 22vw" aria-haspopup="dialog" aria-controls="folder-dialog">
         <span class="folder-ear"><span class="folder-name">DiDi</span></span>
       </button>
       <button class="folder-row" type="button" data-folder-color="gold" style="--offset: 33vw" aria-haspopup="dialog" aria-controls="folder-dialog">
@@ -249,7 +324,7 @@
         <div class="folder-panel-content">
           <button class="folder-close" type="button" aria-label="Close project folder" autofocus>×</button>
           <h2 id="folder-title"></h2>
-          <p>Project content will go here.</p>
+          <div class="folder-details"><p>Project content will go here.</p></div>
         </div>
       </section>
     </div>
@@ -261,6 +336,13 @@
     const scrim = dialog.querySelector('.folder-scrim');
     const content = dialog.querySelector('.folder-panel-content');
     const title = dialog.querySelector('#folder-title');
+    const folderDetails = dialog.querySelector('.folder-details');
+    const previewResize = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        target.closest('.folder-row').style.setProperty('--preview-height', target.offsetHeight + 'px');
+      }
+    });
+    document.querySelectorAll('.folder-preview').forEach((preview) => previewResize.observe(preview));
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const description = document.querySelector('.description');
     const greetingStream = description.querySelector('.description-greeting-stream');
@@ -369,6 +451,14 @@
       activeTab = tab;
       sheet.dataset.folderColor = tab.dataset.folderColor;
       title.textContent = tab.querySelector('.folder-name').textContent;
+      const preview = tab.querySelector('.folder-preview-copy');
+      sheet.classList.toggle('has-project-summary', Boolean(preview));
+      const paragraphs = preview ? [...preview.children].map((paragraph) => paragraph.textContent) : ['Project content will go here.'];
+      folderDetails.replaceChildren(...paragraphs.map((text) => {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        return paragraph;
+      }));
       const label = tab.querySelector('.folder-ear').getBoundingClientRect();
       dialog.showModal();
       panel.scrollTop = 0;
@@ -379,6 +469,12 @@
       const motion = { duration: 480, easing: 'cubic-bezier(.24, .55, .35, 1)', fill: 'backwards' };
       entrance = [
         sheet.animate(sheetFrames(tab, label), motion),
+        sheet.animate([
+          { backgroundColor: 'var(--folder-color)' },
+          { backgroundColor: 'var(--folder-color)', offset: .12 },
+          { backgroundColor: 'var(--sheet-background)', offset: .56 },
+          { backgroundColor: 'var(--sheet-background)' }
+        ], motion),
         scrim.animate([{ opacity: 0 }, { opacity: 1 }], motion),
         content.animate([
           { opacity: 0, offset: 0 },
@@ -409,6 +505,11 @@
           const motion = { duration: 340, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' };
           exit = [
             sheet.animate(sheetFrames(activeTab, label).reverse(), motion),
+            sheet.animate([
+              { backgroundColor: 'var(--sheet-background)' },
+              { backgroundColor: 'var(--sheet-background)', offset: .50 },
+              { backgroundColor: 'var(--folder-color)' }
+            ], motion),
             scrim.animate([{ opacity: scrimOpacity }, { opacity: 0 }], motion),
             content.animate([
               { opacity: contentOpacity, offset: 0 },
