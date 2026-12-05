@@ -85,7 +85,7 @@
       appearance: none; position: relative; isolation: isolate;
       display: block; width: 100%; height: calc(var(--row) + var(--band-extra)); padding: 0;
       border: 0; background: none; color: var(--folder-ink);
-      text-align: left; font: inherit; cursor: pointer;
+      text-align: left; font: inherit; cursor: pointer; pointer-events: none;
     }
     .folder-row::before, .folder-ear::before { background: var(--folder-color); }
     .folder-row::before {
@@ -93,7 +93,7 @@
       top: calc(var(--row) - 2px); height: calc(var(--row) + var(--band-extra) + var(--foot) + 3px + var(--lift));
       transform: translateY(calc(0px - var(--lift)));
       transition: height var(--folder-slide), transform var(--folder-slide);
-      pointer-events: none;
+      pointer-events: auto;
     }
     .folder-ear {
       isolation: isolate;
@@ -107,9 +107,10 @@
       transform: translateY(calc(0px - var(--lift)));
       transition: transform var(--folder-slide);
     }
+    .folder-label-line { display: flex; align-items: center; gap: 8px; }
     .folder-ear::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto;
+      clip-path: url(#folder-ear-outline);
     }
     .folder-row--tensor {
       --preview-art-width: clamp(200px, 17.5vw, 300px);
@@ -137,8 +138,11 @@
       align-items: start; gap: var(--preview-gap);
       width: min(calc(78ch + var(--preview-art-width) + var(--preview-gap)), var(--preview-width));
     }
+    .folder-row[data-folder-color="orange"] .folder-preview { width: min(70ch, var(--preview-width)); }
     .folder-preview-copy { margin-block-start: var(--preview-art-rise); }
     .folder-preview-copy > span { display: block; }
+    .folder-preview-copy > span, .folder-details p { text-wrap: pretty; }
+    .keep-together { white-space: nowrap; }
     .folder-preview-copy > span + span { margin-top: .55em; }
     .folder-preview-art { display: block; width: 100%; height: auto; margin-block-start: 5px; }
     @media (min-width: 800px) and (min-height: 620px) {
@@ -182,6 +186,9 @@
       animation-duration: 9.5s;
       animation-delay: -3s;
     }
+    .project-badge--ride { --badge-accent: #f5ac83; color: #a63a17; }
+    .project-badge--ride::before { content: none; }
+    .project-badge--ride img { width: 12px; height: 12px; }
     @keyframes badge-flow {
       0% { animation-timing-function: ease-in; transform: translate(-13%, 9%) rotate(-12deg) scale(1.04); }
       38% { transform: translate(8%, -12%) rotate(14deg) scale(1.18); }
@@ -192,7 +199,6 @@
       .folder-dock { --folder-lift: clamp(24px, 6.5dvh, 62px); }
       .folder-row:hover { --lift: var(--folder-lift); }
       .folder-row--with-preview:hover { --lift: var(--preview-lift); }
-      .folder-row--with-preview:hover::before { pointer-events: auto; }
       .folder-row--with-preview:hover .folder-preview {
         opacity: 1; visibility: visible;
       }
@@ -288,6 +294,11 @@
       </div>
     </section>
   </main>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+    <clipPath id="folder-ear-outline" clipPathUnits="objectBoundingBox">
+      <path transform="scale(.004761904762 .027777777778)" d="M0 36 C15 36 22 31 30 18 C38 5 45 0 59 0 H151 C165 0 172 5 180 18 C188 31 195 36 210 36 Z"/>
+    </clipPath>
+  </svg>
   <aside class="folder-dock" aria-label="Project folders">
     <div class="folder-stack">
       <button class="folder-row folder-row--with-preview folder-row--tensor" type="button" data-folder-color="blue" style="--offset: 0vw" aria-labelledby="tensor-label" aria-haspopup="dialog" aria-controls="folder-dialog">
@@ -304,13 +315,24 @@
         <span class="folder-ear" id="stepfun-label"><span class="folder-name">StepFun</span><span class="project-badge">AI Native</span></span>
         <span class="folder-preview" aria-hidden="true">
           <span class="folder-preview-copy">
-            <span>At StepFun, I was responsible for interaction and visual design for Lipu, a community app for AI image generation.</span>
-            <span>As one of Lipu’s first designers, I helped build the app from scratch and refine its image generation and community features. I also designed the interactions, visuals, and marketing for the viral AI project Your Turn to Be Dad, from concept to launch.</span>
+            <span>At StepFun, I was responsible for interaction and visual design for Lipu, a community app for <span class="keep-together">AI image generation.</span></span>
+            <span>As one of Lipu’s first designers, I helped build the app from scratch and refine its image generation and community features. I also designed the interactions, visuals, and marketing for the viral AI project <span class="keep-together">Your Turn to Be Dad,</span> from concept to launch.</span>
           </span>
         </span>
       </button>
-      <button class="folder-row" type="button" data-folder-color="orange" style="--offset: 22vw" aria-haspopup="dialog" aria-controls="folder-dialog">
-        <span class="folder-ear"><span class="folder-name">DiDi</span></span>
+      <button class="folder-row folder-row--with-preview" type="button" data-folder-color="orange" style="--offset: 22vw" aria-labelledby="didi-label" aria-haspopup="dialog" aria-controls="folder-dialog">
+        <span class="folder-ear" id="didi-label">
+          <span class="folder-label-line">
+            <span class="folder-name">DiDi</span>
+            <span class="project-badge project-badge--ride"><img src="ride-hailing-car.svg" alt="">Ride-Hailing</span>
+          </span>
+        </span>
+        <span class="folder-preview" aria-hidden="true">
+          <span class="folder-preview-copy">
+            <span>As a senior designer at DiDi, I worked on pooled rides and peer-to-peer carpooling. My work spanned rider and driver experiences, major marketing campaigns, and tools for passenger transport operators.</span>
+            <span>I led design for <span class="keep-together">123 Carpool Day,</span> DiDi’s flagship carpooling campaign in 2022, and designed a B2B dispatch system for passenger transport operators from the ground up.</span>
+          </span>
+        </span>
       </button>
       <button class="folder-row" type="button" data-folder-color="gold" style="--offset: 33vw" aria-haspopup="dialog" aria-controls="folder-dialog">
         <span class="folder-ear"><span class="folder-name">Other works</span></span>
@@ -453,10 +475,12 @@
       title.textContent = tab.querySelector('.folder-name').textContent;
       const preview = tab.querySelector('.folder-preview-copy');
       sheet.classList.toggle('has-project-summary', Boolean(preview));
-      const paragraphs = preview ? [...preview.children].map((paragraph) => paragraph.textContent) : ['Project content will go here.'];
-      folderDetails.replaceChildren(...paragraphs.map((text) => {
+      const paragraphs = preview
+        ? [...preview.children].map((paragraph) => [...paragraph.childNodes])
+        : [[document.createTextNode('Project content will go here.')]];
+      folderDetails.replaceChildren(...paragraphs.map((nodes) => {
         const paragraph = document.createElement('p');
-        paragraph.textContent = text;
+        paragraph.append(...nodes.map((node) => node.cloneNode(true)));
         return paragraph;
       }));
       const label = tab.querySelector('.folder-ear').getBoundingClientRect();
