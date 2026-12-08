@@ -25,9 +25,34 @@
     html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--page-background); }
     body { position: fixed; inset: 0; height: 100dvh; color: #eeeede; font-family: "Archivo", "Helvetica Neue", sans-serif; }
     main { min-height: 100%; display: flex; align-items: center; padding: 12vh var(--intro-gutter); }
+    @font-face {
+      font-family: "Noto Sans Mende Kikakui";
+      src: local("Noto Sans Mende Kikakui"), url("NotoSansMendeKikakui-Regular.ttf") format("truetype");
+    }
+    .mende-field {
+      position: fixed; inset: 0 0 calc(3 * (var(--row) + var(--band-extra)) + var(--foot)) 39%;
+      overflow: hidden; pointer-events: none;
+      mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22fade%22%20gradientTransform%3D%22matrix%281%200%20-.5%201%20.5%200%29%22%3E%0A%20%20%20%20%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3Cstop%20offset%3D%22.24%22%20stop-color%3D%22white%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%221%22%20height%3D%221%22%20fill%3D%22url%28%23fade%29%22%2F%3E%0A%3C%2Fsvg%3E"); mask-size: 100% 100%;
+    }
+    .ux-row { display: flex; width: max-content; color: rgb(144 144 144 / 4%); }
+    .ux-sequence {
+      display: flex; align-items: center; position: relative; flex: none; height: calc(1em + 3px); gap: 3px; padding-right: 3px;
+      white-space: nowrap; font: 400 clamp(96px, 9vw, 152px)/1 "Noto Sans Mende Kikakui", sans-serif;
+      letter-spacing: normal;
+    }
+    .ux-sequence svg { display: block; flex: none; height: 1em; }
+    @media (prefers-reduced-motion: no-preference) {
+      .ux-row { animation: term-scroll var(--duration) linear infinite; animation-delay: var(--phase); }
+    }
+    @media (prefers-reduced-motion: reduce) { .ux-row { transform: translateX(var(--initial-x)); } }
+    @keyframes term-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .mende-field, .corner-light { transition: opacity 0.8s ease-in-out; }
+      html:not(.ambient-ready) :is(.mende-field, .corner-light) { opacity: 0; }
+    }
     .corner-light {
       position: fixed; top: 0; right: 0; width: min(80vw, 1500px); height: min(76vh, 860px);
-      overflow: hidden; pointer-events: none; isolation: isolate; opacity: .18;
+      overflow: hidden; pointer-events: none; isolation: isolate; opacity: .09;
       mask-image: radial-gradient(ellipse at 100% 0, black 5%, transparent 86%);
       background: radial-gradient(ellipse at 87% 8%, #39274b 0%, transparent 64%);
     }
@@ -145,8 +170,11 @@
     }
     .description-contact { --mirror-near: .23; --mirror-far: .05; }
     .reflection-softener {
-      position: absolute; inset-inline: -16px;
+      position: absolute; left: var(--mirror-left); width: var(--mirror-width);
       top: var(--floor-y); height: var(--mirror-depth);
+      mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent),
+                  linear-gradient(to bottom, transparent, black 7px, black 65%, transparent);
+      mask-composite: intersect;
       pointer-events: none;
       -webkit-backdrop-filter: blur(6px);
       backdrop-filter: blur(6px);
@@ -599,6 +627,7 @@
       </svg>
     </div>
     <div class="corner-light" aria-hidden="true"></div>
+    <div class="mende-field" aria-hidden="true"></div>
     <section class="intro" aria-label="Introduction">
       <h1><span class="title-weight-line"><span class="title-weight-source">Digital Product Designer.</span></span><br><span class="title-weight-line intro-specialty"><span class="title-weight-source">Crafting Web &amp; App Experiences.</span></span></h1>
       <div class="description-wrap">
@@ -710,6 +739,118 @@
     </div>
   </dialog>
   <script>
+    async function prepareGlyphField() {
+      await document.fonts.load('128px "Noto Sans Mende Kikakui"', "𞠀");
+      const glyphs = [0, 19, 48, 67, 99, 124, 151, 180].map(i => String.fromCodePoint(0x1e800 + i));
+      const designIcons = [
+        'M6 1H18V23H6ZM10 20H14',
+        'M1 3H23V17H1ZM12 17V21M6 22H18',
+        'M2 11H6V22H2ZM6 12L12 2Q15 1 14 6L13 10H21Q23 10 22 13L20 21H6Z',
+        'M2 1L21 14L13 15L9 23Z',
+        'M1 8L12 2L23 8L12 14ZM1 13L12 19L23 13M1 17L12 23L23 17',
+        'M2 22L5 9L15 2L22 9L15 19ZM2 22L12 12',
+        'M8 2H2V8M16 2H22V8M22 16V22H16M8 22H2V16',
+        'M16 9A7 7 0 1 1 2 9A7 7 0 1 1 16 9ZM14 15L22 23',
+        'M2 5H22V20H2ZM2 6L12 14L22 6',
+        'M2 4H22V17H10L4 22V17H2Z',
+        'M12 22L3 13C-3 4 7 -1 12 7C17 -1 27 4 21 13Z',
+        'M12 1L15 8L23 9L17 15L19 23L12 19L5 23L7 15L1 9L9 8Z',
+        'M5 2H19V22L12 17L5 22Z',
+        'M2 10L12 2L22 10V22H15V14H9V22H2Z',
+        'M2 22Q2 13 12 13Q22 13 22 22ZM17 7A5 5 0 1 1 7 7A5 5 0 1 1 17 7Z',
+        'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z',
+        'M2 5H9L12 8H22V21H2Z',
+        'M5 2H14L20 8V22H5ZM14 2V8H20M8 13H17M8 17H15',
+        'M2 2H22V22H2ZM2 18L8 12L12 16L16 10L22 18',
+        'M2 7H7L9 3H15L17 7H22V21H2ZM17 13A5 5 0 1 1 7 13A5 5 0 1 1 17 13Z',
+        'M3 15V21H21V15M12 2V16M6 10L12 16L18 10',
+        'M3 15V21H21V15M12 16V2M6 8L12 2L18 8',
+        'M4 9H20V22H4ZM7 9V7A5 5 0 0 1 17 7V9',
+        'M2 5H22V22H2ZM7 2V8M17 2V8M2 11H22',
+        'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM12 5V12L17 15',
+        'M2 2H10V10H2ZM14 2H22V10H14ZM2 14H10V22H2ZM14 14H22V22H14Z',
+        'M2 4H22L15 13V20L9 23V13Z',
+        'M3 7H21M3 17H21M8 3V11M16 13V21',
+        'M4 6H20M8 6V3H16V6M6 6L7 22H17L18 6M10 10V18M14 10V18',
+        'M3 8H15V22H3ZM8 4V2H21V17H18',
+        'M2 21L4 15L17 2L22 7L9 20ZM14 5L19 10',
+        'M2 11L22 2L16 22L11 14ZM11 14L22 2',
+      ];
+      // Vary the positions once, so the repeating texture stays stable during motion.
+      for (let i = designIcons.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [designIcons[i], designIcons[j]] = [designIcons[j], designIcons[i]];
+      }
+      const field = document.querySelector('.mende-field');
+      const measure = document.createElement('canvas').getContext('2d');
+      measure.font = '128px "Noto Sans Mende Kikakui"';
+      measure.textAlign = 'left';
+      const metrics = glyphs.map(char => measure.measureText(char));
+      const rowHeight = Math.max(...metrics.map(m => m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
+      const tracks = [];
+      for (let row = 0; row < 16; row++) {
+        const track = document.createElement('div');
+        track.className = 'ux-row';
+        const group = document.createElement('div');
+        group.className = 'ux-sequence';
+        const start = Math.floor(Math.random() * glyphs.length);
+        const iconSlots = [Math.floor(Math.random() * 4), 4 + Math.floor(Math.random() * 4)];
+        for (let col = 0; col < 8; col++) {
+          if (iconSlots.includes(col)) {
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('viewBox', '0 0 24 24');
+            icon.innerHTML = '<path fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" d="' +
+              designIcons[row * 2 + Math.floor(col / 4)] + '"/>';
+            group.append(icon);
+            // Trim the nominal icon artboard to the stroke bounds.
+            field.append(icon);
+            const bounds = icon.firstElementChild.getBBox();
+            const pad = .725;
+            const iw = bounds.width + 2 * pad, ih = bounds.height + 2 * pad;
+            icon.setAttribute('viewBox', `${bounds.x-pad} ${bounds.y-pad} ${iw} ${ih}`);
+            icon.style.width = (iw / ih) + 'em';
+            icon.classList.add('ux-icon');
+            group.append(icon);
+          } else {
+            const index = (start + col) % glyphs.length;
+            const m = metrics[index];
+            const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+            const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+            const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            glyph.setAttribute('viewBox', `0 0 ${w} ${rowHeight}`);
+            glyph.style.width = (w / rowHeight) + 'em';
+            const text = document.createElementNS(glyph.namespaceURI, 'text');
+            text.setAttribute('x', m.actualBoundingBoxLeft);
+            text.setAttribute('y', (rowHeight - h) / 2 + m.actualBoundingBoxAscent);
+            text.setAttribute('direction', 'ltr');
+            text.style.font = measure.font;
+            text.setAttribute('fill', 'currentColor');
+            text.textContent = glyphs[index];
+            glyph.append(text);
+            group.append(glyph);
+          }
+        }
+        track.append(group, group.cloneNode(true));
+        field.append(track);
+        tracks.push({ track, group, anchor: row % 2 === 0, phase: Math.random() });
+      }
+      const sizeTracks = () => {
+        for (const { track, group, anchor, phase } of tracks) {
+          const seconds = group.offsetWidth / 9;
+          track.style.setProperty('--duration', seconds + 's');
+          const width = group.offsetWidth;
+          const start = anchor
+            ? ((field.clientWidth * (.67 + .16 * phase) - (group.querySelector('.ux-icon').getBoundingClientRect().left - group.getBoundingClientRect().left)) % width + width) % width
+            : phase * width;
+          track.style.setProperty('--phase', -start / 9 + 's');
+          track.style.setProperty('--initial-x', (start - width) + 'px');
+        }
+      };
+      sizeTracks();
+      document.fonts.ready.then(sizeTracks);
+      new ResizeObserver(sizeTracks).observe(field);
+    }
+    prepareGlyphField().catch(console.error);
     const introIcon = document.querySelector('.intro-icon');
     const introVideo = introIcon.querySelector('video');
     const reflection = introIcon.querySelector('canvas');
@@ -719,14 +860,17 @@
       const intro = introIcon.closest('.intro');
       const introTop = intro.getBoundingClientRect().top;
       intro.style.setProperty('--floor-y', (floor - introTop) + 'px');
-      intro.style.setProperty('--mirror-depth', (floor - introTop + 16) + 'px');
+      const bubble = intro.querySelector('.description-cycle').getBoundingClientRect();
+      intro.style.setProperty('--mirror-left', (bubble.left - intro.getBoundingClientRect().left - 20) + 'px');
+      intro.style.setProperty('--mirror-width', (bubble.width + 40) + 'px');
+      intro.style.setProperty('--mirror-depth', (floor - bubble.top + 16) + 'px');
       for (const element of mirroredElements) {
         const gap = 2 * (floor - element.getBoundingClientRect().bottom);
         element.style.setProperty('--mirror-gap', gap + 'px');
       }
     }
     const mirrorObserver = new ResizeObserver(alignIntroReflections);
-    [introIcon, ...mirroredElements].forEach(element => mirrorObserver.observe(element));
+    [introIcon, introIcon.closest('.intro').querySelector('.description-cycle'), ...mirroredElements].forEach(element => mirrorObserver.observe(element));
     window.addEventListener('resize', alignIntroReflections);
     alignIntroReflections();
     const reflectionContext = reflection.getContext('2d');
@@ -867,7 +1011,18 @@
       ], { duration: 1000, easing: 'cubic-bezier(0.26, 0, 0.58, 0.83)', fill: 'forwards' });
     }
 
+    const folderEntrances = [...folderDock.querySelectorAll('.folder-row')]
+      .flatMap(row => row.getAnimations())
+      .filter(animation => animation.animationName === 'folder-rise');
+    async function waitForEntranceCue(animation) {
+      if (!animation) return;
+      await animation.ready;
+      const cue = animation.effect.getComputedTiming().endTime - 400;
+      const remaining = Math.max(0, cue - (animation.currentTime ?? 0));
+      await new Promise(resolve => setTimeout(resolve, remaining));
+    }
     syncTitleWeightAnimation();
+    Promise.allSettled(folderEntrances.map(waitForEntranceCue)).then(() => document.documentElement.classList.add('ambient-ready'));
     reducedMotion.addEventListener('change', syncTitleWeightAnimation);
 
     const description = document.querySelector('.description');
