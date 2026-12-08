@@ -4,19 +4,83 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Yanjunjie — Freelance Designer</title>
+  <title>YAN UI&amp;UX Designer</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:GRAD,wght@-50,400..500&amp;display=swap">
   <style>
-    :root { --intro-gutter: clamp(24px, 9vw, 150px); --page-background: #080808; }
+    :root {
+      --intro-gutter: clamp(24px, 9vw, 150px);
+      --intro-icon-width: clamp(86.4px, 9.45vw, 129.6px);
+      --intro-icon-shift: -10px;
+      --row: 44px;
+      --band-extra: 8px;
+      --foot: max(12px, env(safe-area-inset-bottom));
+      --page-background: #080808;
+    }
     * { box-sizing: border-box; }
     ::selection { background-color: #eeeede; color: #111110; }
     html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--page-background); }
     body { position: fixed; inset: 0; height: 100dvh; color: #eeeede; font-family: "Archivo", "Helvetica Neue", sans-serif; }
     main { min-height: 100%; display: flex; align-items: center; padding: 12vh var(--intro-gutter); }
-    .intro { min-width: 0; max-width: 1000px; transform: translateY(-102px); }
+    .corner-light {
+      position: fixed; top: 0; right: 0; width: min(80vw, 1500px); height: min(76vh, 860px);
+      overflow: hidden; pointer-events: none; isolation: isolate; opacity: .18;
+      mask-image: radial-gradient(ellipse at 100% 0, black 5%, transparent 86%);
+      background: radial-gradient(ellipse at 87% 8%, #39274b 0%, transparent 64%);
+    }
+    .corner-light::before, .corner-light::after {
+      content: ""; position: absolute; inset: -15%; mix-blend-mode: screen;
+    }
+    .corner-light::before {
+      background: radial-gradient(ellipse 33% 42% at 78% 21%, #435d92, transparent),
+                  radial-gradient(ellipse 38% 26% at 64% 21%, #34204c, transparent);
+    }
+    .corner-light::after {
+      background: radial-gradient(ellipse 26% 32% at 87% 15%, #7d5267, transparent),
+                  radial-gradient(ellipse 33% 22% at 80% 32%, #204446, transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .corner-light::before { animation: corner-drift 11s ease-in-out infinite alternate; }
+      .corner-light::after { animation: corner-drift 7.3s -3s ease-in-out infinite alternate-reverse,
+                                       corner-shimmer 4.7s ease-in-out infinite; }
+    }
+    @keyframes corner-drift {
+      0% { transform: translate(-3%, 2%) rotate(-7deg); }
+      39% { transform: translate(2%, -3%) scale(1.09, .92); }
+      73% { transform: translate(-1%, 4%) rotate(4deg); }
+      100% { transform: translate(4%, 1%) scale(.96, 1.12); }
+    }
+    @keyframes corner-shimmer {
+      0%, 100% { opacity: .56; }
+      32% { opacity: .67; }
+      47% { opacity: .61; }
+      60% { opacity: .64; }
+      79% { opacity: .52; }
+    }
+    .intro-backdrop {
+      position: fixed; inset: 0; pointer-events: none;
+      background: linear-gradient(225deg, #111111 0%, #0f0f0f 50%, #0b0b0b 100%);
+    }
+    @keyframes backdrop-reveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .intro-backdrop {
+        animation: backdrop-reveal 1.2s ease-in-out 150ms backwards;
+      }
+    }
+    .intro-backdrop canvas { position: absolute; right: 0; top: 0; width: 54%; height: 100%; }
+    .intro-backdrop svg {
+      position: relative;
+      display: block; width: 100%;
+      height: max(0px, calc(100% - 4 * (var(--row) + var(--band-extra)) - var(--foot) - 16px));
+      fill: var(--page-background);
+    }
+    .intro { position: relative; top: -102px; min-width: 0; max-width: 1000px; }
     h1 { margin: 0; font-size: clamp(36px, 5.4vw, 77px); line-height: 1.06; letter-spacing: -.055em; font-weight: 500; }
     @property --title-wave-progress {
       syntax: "<number>";
@@ -25,6 +89,7 @@
     }
     .title-weight-line {
       --title-tracking: -.06em;
+      --title-max-weight: 800;
       font-size: min(1em, 6vw); font-weight: 100;
       letter-spacing: var(--title-tracking); white-space: nowrap;
       color: #f3efe0;
@@ -41,24 +106,29 @@
       ));
       display: inline-block; font-kerning: none;
       width: calc(var(--letter-advance) + var(--title-tracking) * var(--letter-length));
-      font-weight: calc(100 + 700 * var(--letter-progress));
+      font-weight: calc(100 + (var(--title-max-weight) - 100) * var(--letter-progress));
     }
     @media (prefers-reduced-motion: reduce) {
       .title-weight-line { font-weight: 500; }
     }
-    .intro-specialty { --title-tracking: -.055em; color: #d3d0c3; white-space: nowrap; font-size: min(1em, 4.8vw); font-weight: 400; }
+    .intro-specialty {
+      --title-tracking: -.055em;
+      --title-max-weight: 500;
+      color: #a5a49a; font-size: min(.9em, 4.4vw); font-weight: 400;
+    }
     .description-wrap {
+      position: relative; top: -20px;
       display: flex; align-items: center; gap: clamp(2px, .6vw, 8px);
-      margin-top: 24px; translate: 0 -20px;
+      margin-top: 24px;
     }
     .intro-icon {
       --icon-zoom: 1.35;
-      position: relative; flex: none; width: clamp(86.4px, 9.45vw, 129.6px);
-      aspect-ratio: 1; translate: -10px 0;
+      position: relative; flex: none; width: var(--intro-icon-width);
+      aspect-ratio: 1; left: var(--intro-icon-shift);
     }
     .intro-icon-frame {
       position: relative; z-index: 1; display: block; width: 100%; height: 100%;
-      overflow: hidden; border-radius: 3px;
+      overflow: hidden; border-radius: 3px; mix-blend-mode: lighten;
     }
     .intro-icon video {
       display: block; width: 100%; height: 100%; object-fit: cover;
@@ -66,8 +136,20 @@
     }
     .intro-reflection {
       position: absolute; z-index: 2; inset-inline: 0; top: 81%; width: 100%; height: 44%;
-      mix-blend-mode: lighten; opacity: .38; filter: blur(5px); pointer-events: none;
+      mix-blend-mode: lighten; opacity: .48; filter: blur(5px); pointer-events: none;
       mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 55%) 34%, transparent 93%);
+    }
+    .description-contact {
+      -webkit-box-reflect: below var(--mirror-gap, 0px)
+        linear-gradient(to top, rgb(0 0 0 / var(--mirror-near)), rgb(0 0 0 / var(--mirror-far)));
+    }
+    .description-contact { --mirror-near: .23; --mirror-far: .05; }
+    .reflection-softener {
+      position: absolute; inset-inline: -16px;
+      top: var(--floor-y); height: var(--mirror-depth);
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
     }
     .description-contact { flex: 1; min-width: 0; }
     .description {
@@ -154,11 +236,8 @@
     }
     .folder-dock {
       --folder-ink: #fff9ec;
-      --row: 44px;
-      --band-extra: 8px;
       --folder-lift: 0px;
       --folder-slide: 230ms cubic-bezier(.22, .75, .25, 1);
-      --foot: max(12px, env(safe-area-inset-bottom));
       position: fixed; z-index: 3; inset-inline: 0; bottom: 0;
       width: 100%;
       padding-bottom: var(--foot);
@@ -489,30 +568,37 @@
     }
     @media (max-width: 700px), (max-height: 820px) {
       main { padding-bottom: max(12vh, 270px); }
-      .intro { transform: translateY(-30px); }
+      .intro { top: -30px; }
     }
     @media (max-width: 700px) {
-      .folder-dock { --row: 48px; }
+      :root { --row: 48px; }
       main { padding-bottom: max(12vh, 296px); }
     }
     @media (max-height: 650px) {
-      .folder-dock { --row: 42px; --band-extra: 5px; }
+      :root { --row: 42px; --band-extra: 5px; }
       main { padding-top: clamp(16px, 5dvh, 36px); padding-bottom: 255px; }
-      .description-wrap { margin-top: 16px; translate: 0 -15px; }
+      .description-wrap { margin-top: 16px; top: -15px; }
     }
     @media (max-height: 490px) {
-      .folder-dock { --row: 31px; --band-extra: 3px; }
+      :root { --row: 31px; --band-extra: 3px; }
       :root { --intro-gutter: clamp(16px, 7vw, 110px); }
       main { padding: 12px var(--intro-gutter) 185px; }
-      .intro { transform: translateY(-6px); }
+      .intro { top: -6px; }
       h1 { font-size: clamp(21px, 4.75vw, 49px); }
-      .description-wrap { margin-top: 10px; translate: 0 -10px; }
+      .description-wrap { margin-top: 10px; top: -10px; }
       .description { font-size: 14px; line-height: 1.45; }
     }
   </style>
 </head>
 <body>
   <main>
+    <div class="intro-backdrop" aria-hidden="true" hidden>
+      <canvas id="ascii-field" hidden></canvas>
+      <svg viewBox="0 0 2044 925" preserveAspectRatio="none" focusable="false">
+        <path d="M0 0H1552.5 L1014 822 Q947 925 810 925 H0Z"/>
+      </svg>
+    </div>
+    <div class="corner-light" aria-hidden="true"></div>
     <section class="intro" aria-label="Introduction">
       <h1><span class="title-weight-line"><span class="title-weight-source">Digital Product Designer.</span></span><br><span class="title-weight-line intro-specialty"><span class="title-weight-source">Crafting Web &amp; App Experiences.</span></span></h1>
       <div class="description-wrap">
@@ -545,6 +631,7 @@
           </p>
         </div>
       </div>
+      <div class="reflection-softener" aria-hidden="true"></div>
     </section>
   </main>
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
@@ -626,6 +713,22 @@
     const introIcon = document.querySelector('.intro-icon');
     const introVideo = introIcon.querySelector('video');
     const reflection = introIcon.querySelector('canvas');
+    const mirroredElements = [document.querySelector('.description-contact')];
+    function alignIntroReflections() {
+      const floor = reflection.getBoundingClientRect().top;
+      const intro = introIcon.closest('.intro');
+      const introTop = intro.getBoundingClientRect().top;
+      intro.style.setProperty('--floor-y', (floor - introTop) + 'px');
+      intro.style.setProperty('--mirror-depth', (floor - introTop + 16) + 'px');
+      for (const element of mirroredElements) {
+        const gap = 2 * (floor - element.getBoundingClientRect().bottom);
+        element.style.setProperty('--mirror-gap', gap + 'px');
+      }
+    }
+    const mirrorObserver = new ResizeObserver(alignIntroReflections);
+    [introIcon, ...mirroredElements].forEach(element => mirrorObserver.observe(element));
+    window.addEventListener('resize', alignIntroReflections);
+    alignIntroReflections();
     const reflectionContext = reflection.getContext('2d');
     if (reflectionContext) {
       const size = reflection.width;
@@ -714,7 +817,9 @@
       });
       line.style.setProperty('--title-wave-length', 1 + (letterCount - 1) * letterStride);
       line.append(visual);
-      return { line, visual };
+      const maxWeight = Number(getComputedStyle(line).getPropertyValue('--title-max-weight'));
+      const weights = [[100, 'light'], [(100 + maxWeight) / 2, 'mid'], [maxWeight, 'heavy']];
+      return { line, visual, weights };
     });
 
     function showTitleAnimation(visible) {
@@ -724,20 +829,22 @@
       }
     }
 
-    const titleWeights = [[100, 'light'], [450, 'mid'], [800, 'heavy']];
-    const weightFontReady = Promise.all(titleWeights.map(([weight]) => document.fonts.load(weight + ' 1em Archivo')))
+    const titleWeights = new Set(weightLines.flatMap(({ weights }) => weights.map(([weight]) => weight)));
+    const weightFontReady = Promise.all([...titleWeights].map((weight) => document.fonts.load(weight + ' 1em Archivo')))
       .then((variants) => {
         if (!variants.every((faces) => faces.length)) return false;
         const context = document.createElement('canvas').getContext('2d');
         if (!context) return true;
         context.fontKerning = 'none';
-        const letters = weightTitle.querySelectorAll('.title-weight-letter');
-        for (const [weight, label] of titleWeights) {
-          context.font = weight + ' 100px Archivo';
-          for (const letter of letters) {
-            // Use the font's measured advances as anchors for smooth letter positions.
-            const advance = context.measureText(letter.textContent).width / 100;
-            letter.style.setProperty('--glyph-' + label, advance + 'em');
+        for (const { visual, weights } of weightLines) {
+          const letters = visual.querySelectorAll('.title-weight-letter');
+          for (const [weight, label] of weights) {
+            context.font = weight + ' 100px Archivo';
+            for (const letter of letters) {
+              // Use the font's measured advances as anchors for smooth letter positions.
+              const advance = context.measureText(letter.textContent).width / 100;
+              letter.style.setProperty('--glyph-' + label, advance + 'em');
+            }
           }
         }
         return true;
@@ -769,7 +876,7 @@
     const contactLink = description.querySelector('.contact-link');
     const descriptionViewport = description.querySelector('.description-viewport');
     const descriptionStream = descriptionViewport.querySelector('.description-stream');
-    const descriptionLines = [...descriptionViewport.querySelectorAll('.description-line')].map((line) => line.textContent);
+    const descriptionLines = [...descriptionViewport.querySelectorAll('.description-line')].map((line) => Array.from(line.textContent));
     let descriptionTimer;
 
     function playDescription() {
@@ -791,7 +898,7 @@
       function tick() {
         const line = descriptionLines[lineIndex];
         length += erasing ? -1 : 1;
-        descriptionStream.textContent = line.slice(0, length);
+        descriptionStream.textContent = line.slice(0, length).join('');
         descriptionViewport.scrollLeft = descriptionViewport.scrollWidth;
 
         let delay = erasing ? 9 : 22;
@@ -966,5 +1073,6 @@
       closeFolder();
     });
   </script>
+  <!-- ASCII animation paused: <script src="ascii-field.js"></script> -->
 </body>
 </html>
